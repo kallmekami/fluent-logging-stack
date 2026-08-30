@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: logger
+spec:
+  containers:
+  - name: logger
+    image: busybox
+    command:
+      - sh
+      - -c
+      - |
+        i=1
+        while true; do
+          echo '{"user":"Ali","status":"OK"}'
+          i=$((i+1))
+          sleep 2
+        done

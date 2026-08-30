@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: YAML syntax check
+        run: |
+          pip install pyyaml >/dev/null
+          python - <<'EOF'
+          import glob, yaml
+          files = glob.glob('*.yaml') + glob.glob('*.yml') + glob.glob('.github/workflows/*.yml')
+          for f in files:
+              list(yaml.safe_load_all(open(f)))
+              print(f'OK: {f}')
+          EOF
+
+      - name: Validate docker-compose stack
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Python syntax check
+        run: python -m py_compile weather-app.py
